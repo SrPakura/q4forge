@@ -36,7 +36,14 @@ import torch
 from torch import nn
 
 from .fla_compat import patch_fla_for_sm80
-from .lora import AdapterConfig, apply_adapters, count_trainable_params, load_adapter, save_adapter
+from .lora import (
+    AdapterConfig,
+    _lora_base_map,
+    apply_adapters,
+    count_trainable_params,
+    load_adapter,
+    save_adapter,
+)
 
 patch_fla_for_sm80()
 
@@ -332,8 +339,11 @@ def snapshot_training_state(model, optimizer, scheduler, global_step, epoch,
         n: p.detach().to("cpu", copy=True).contiguous()
         for n, p in model.named_parameters() if p.requires_grad
     }
+    base_map, scaling_map = _lora_base_map(model)
     return {
         "trainable": trainable,
+        "lora_base_map": base_map,
+        "lora_scaling": scaling_map,
         "optimizer": _tensor_to_cpu(optimizer.state_dict()),
         "scheduler": scheduler.state_dict(),
         "trainer_state": {
@@ -372,8 +382,8 @@ class AsyncCheckpointSaver:
         save_file(snapshot["trainable"], str(ckpt_dir / "adapter.safetensors"))
         payload = {
             "adapter_config": asdict(self.adapter_cfg),
-            "lora_base_map": {},
-            "lora_scaling": {},
+            "lora_base_map": snapshot.get("lora_base_map", {}),
+            "lora_scaling": snapshot.get("lora_scaling", {}),
         }
         (ckpt_dir / "adapter_config.json").write_text(json.dumps(payload, indent=1))
         torch.save(snapshot["optimizer"], str(ckpt_dir / OPT_FILENAME))
@@ -532,7 +542,11 @@ class Trainer:
                 if max_steps is not None and self.global_step >= max_steps:
                     stop = True
                 if eval_fn is not None and self._should_eval():
+                    if pf is not None and pf.has_current():
+                        pf.drain()
                     eval_fn()
+                    if pf is not None and not stop and batches[0] is not None:
+                        pf.prefetch_async_thread(batches[0].input_ids, batches[0].cu_seqlens)
                 if self._should_checkpoint():
                     self.save_checkpoint()
                 t_step = time.perf_counter()

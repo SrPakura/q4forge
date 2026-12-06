@@ -37,6 +37,7 @@ AUX_FILES = (
     "tokenizer_config.json",
     "tokenization_qwen4.py",
     "encoding_qwen4.py",
+    "processing_qwen4.py",
     "tiktoken.model",
     "tokenizer-compat/chat_template.jinja",
     "tokenizer-compat/merges.txt",
@@ -86,13 +87,33 @@ def merge_sharded_checkpoint(
     tensors, meta = _load_adapter(adapter_dir)
     base_map = meta.get("lora_base_map", {})
     scaling_map = meta.get("lora_scaling", {})
+    acfg = meta.get("adapter_config", {})
+
+    def _infer_base_and_scaling(lora_key: str) -> tuple[str, float]:
+        if lora_key in base_map and lora_key in scaling_map:
+            return base_map[lora_key], float(scaling_map[lora_key])
+        stem = lora_key.rsplit(".", 1)[0]
+        if ".experts." in stem and stem.endswith("_lora"):
+            base_k = stem[:-len("_lora")]
+            sc = acfg.get("expert_lora_alpha", 8) / max(acfg.get("expert_lora_r", 8), 1)
+        elif stem.startswith("visual."):
+            base_k = stem + ".weight"
+            sc = acfg.get("vision_lora_alpha", 16) / max(acfg.get("vision_lora_r", 16), 1)
+        elif ".shared_expert" in stem:
+            base_k = stem + ".weight"
+            sc = acfg.get("shared_expert_lora_alpha", 64) / max(acfg.get("shared_expert_lora_r", 64), 1)
+        else:
+            base_k = stem + ".weight"
+            sc = acfg.get("attn_lora_alpha", 32) / max(acfg.get("attn_lora_r", 32), 1)
+        return base_map.get(lora_key, base_k), float(scaling_map.get(lora_key, sc))
 
     # lora_A/lora_B por peso base, con su scaling
     lora_pairs: dict[str, dict[str, torch.Tensor]] = {}
     full_ft: dict[str, torch.Tensor] = {}
     for key, value in tensors.items():
         if key.endswith(".lora_A") or key.endswith(".lora_B"):
-            model_base_key = base_map[key]
+            model_base_key, sc = _infer_base_and_scaling(key)
+            scaling_map.setdefault(key, sc)
             lora_pairs.setdefault(model_base_key, {})[key] = value
         else:
             full_ft[key] = value
@@ -159,16 +180,19 @@ def merge_sharded_checkpoint(
 
     # copiar config / index / tokenizador
     for rel in AUX_FILES:
+        dst = out_dir / rel
         if is_local:
             src = base_path / rel
             if src.exists():
-                shutil.copy(src, out_dir / rel)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, dst)
         else:
             from huggingface_hub import hf_hub_download
 
             try:
                 src = Path(hf_hub_download(str(base_repo_or_dir), rel, cache_dir=cache_dir))
-                shutil.copy(src, out_dir / rel)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, dst)
             except Exception:
                 continue
     index_src = base_path / INDEX_FILENAME if is_local else None

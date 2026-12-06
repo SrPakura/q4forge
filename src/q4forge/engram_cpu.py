@@ -362,6 +362,14 @@ class EngramPrefetcher:
     def has_current(self) -> bool:
         return len(self._submitted) > 0
 
+    def drain(self) -> None:
+        """Descarta cualquier prefetch pendiente en la cola FIFO (p. ej. antes de eval)."""
+        while self._submitted:
+            self._submitted.popleft().result()
+        self._ready.clear()
+        self._suppress_auto = False
+        self._allow_consume = False
+
     # -- modo explícito de un paso por delante -------------------------------
     def prefetch_async_thread(self, next_input_ids: torch.Tensor, next_cu_seqlens: torch.Tensor | None) -> None:
         """Prefetch del micro-batch t+1 mientras la GPU corre el paso t.
