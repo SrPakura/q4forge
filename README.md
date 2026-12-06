@@ -77,7 +77,7 @@ For reference, Unsloth's day-1 blog for `Qwen3.8-Flash-Next-FP8` / Qwen4 on an R
 ### Step 1 — Environment Setup
 
 ```bash
-git clone <your-repo-url> q4forge
+git clone https://github.com/SrPakura/q4forge.git
 cd q4forge
 
 # Install uv if not present
@@ -286,7 +286,8 @@ q4forge/
 ├── tests/                        # 56 automated tests
 ├── a100_benchmark.txt            # v1 A100 SXM 80GB benchmark log
 ├── a100_benchmark_v2.txt         # v2 A100 SXM 80GB benchmark log
-├── dataset_arqui.md              # Multimodal distillation dataset specification
+├── dataset_arqui.md              # Multimodal distillation dataset specification (ES)
+├── LICENSE                       # Apache License 2.0
 └── pyproject.toml                # Package metadata & CLI entry points
 ```
 
