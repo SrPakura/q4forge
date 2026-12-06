@@ -1,0 +1,110 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/root/q4forge/.venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+[loader] 33 shards leídos en 157.5 s | VRAM alloc 36.22 GiB / reserved 37.23 GiB | RAM RSS 22.36 GiB | pico disco 0.00 GiB | descartados: 31 (mtp/vision) | engram sub-shards: 128
+
+[bench] preset A: merger Full + Attn LoRA + shared_expert Full | ckpt_mode=full | entrenables: 189.0M | VRAM pesos: 36.28 GiB
+[smoke] OK: backend QSA efectivo = flex (loss=6826.72, valid=510)
+
+=== Test A: texto puro (T=1024, batch=1) ===
+s/step: 0.792 | tok/s (T): 1,292 | tok/s válidos: 1,289
+VRAM alloc 36.91 GiB | pico 38.06 GiB | RAM RSS 22.02 GiB
+ratio vs Unsloth (6.9-8.2 s/step): 8.7x-10.4x más rápido por GPU
+
+=== Test B: multimodal empaquetado (T=8192, imágenes ~2048 tokens, ckpt=full) ===
+s/step: 4.225 | tok/s totales: 1,939 | tok/s assistant (válidos): 581
+pico VRAM alloc 46.53 GiB / reserved 47.53 GiB | RAM RSS 22.43 GiB
+proyección para 30M tokens: 4.30 h (258 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Test B: multimodal empaquetado (T=16384, imágenes ~2048 tokens, ckpt=full) ===
+s/step: 7.318 | tok/s totales: 2,239 | tok/s assistant (válidos): 602
+pico VRAM alloc 54.26 GiB / reserved 56.24 GiB | RAM RSS 22.66 GiB
+proyección para 30M tokens: 3.72 h (223 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Test B (selective ckpt): multimodal (T=16384, imágenes ~2048 tokens) ===
+[bench] selective ckpt OOM (CUDA out of memory. Tried to allocate 920.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 899.94 MiB is free. Including non-PyTorch memory, this process has 78.36 GiB memory in use. Of the allocated memory 76.38 GiB is allocated by PyTorch, and 1.46 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)); se mantiene ckpt=full.
+
+=== Top 20 operaciones CUDA por self_cuda_time_total (torch.profiler, 1 paso T=16384) ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              aten::mul         1.27%      91.704ms         1.94%     139.854ms      23.870us        1.327s        18.89%        1.327s     226.546us          5859  
+                                               aten::mm         1.58%     113.851ms         2.23%     160.729ms      43.487us     933.613ms        13.28%     933.613ms     252.601us          3696  
+                                            aten::copy_         0.92%      66.085ms        75.15%        5.424s     713.162us     711.220ms        10.12%     711.258ms      93.513us          7606  
+                                   W8A16GroupedLinearFn         0.46%      33.107ms         0.86%      62.226ms     388.910us     622.310ms         8.85%     624.410ms       3.903ms           160  
+                                _w8a16_grouped_gemm_fwd         0.00%       0.000us         0.00%       0.000us       0.000us     622.310ms         8.85%     622.310ms       3.889ms           160  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     549.243ms         7.82%     549.243ms     290.298us          1892  
+                           W8A16GroupedLinearFnBackward         0.19%      13.586ms         0.37%      26.979ms     337.238us     522.908ms         7.44%     523.919ms       6.549ms            80  
+                                _w8a16_grouped_gemm_bwd         0.00%       0.000us         0.00%       0.000us       0.000us     522.908ms         7.44%     522.908ms       6.536ms            80  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     385.847ms         5.49%     385.847ms     504.375us           765  
+                         aten::_flash_attention_forward         0.02%       1.595ms         0.09%       6.758ms      50.057us     328.618ms         4.68%     328.618ms       2.434ms           135  
+void pytorch_flash::flash_fwd_kernel<Flash_fwd_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us     328.618ms         4.68%     328.618ms       2.434ms           135  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us     327.768ms         4.66%     327.768ms     200.715us          1633  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     285.940ms         4.07%     285.940ms     145.295us          1968  
+                                       aten::index_add_         0.04%       2.555ms         0.05%       3.428ms      42.845us     251.681ms         3.58%     251.681ms       3.146ms            80  
+void at::native::indexFuncLargeIndex<float, long, un...         0.00%       0.000us         0.00%       0.000us       0.000us     251.681ms         3.58%     251.681ms       3.146ms            80  
+             triton_tem_fused_flex_attention_backward_1         0.02%       1.165ms         0.02%       1.575ms      31.499us     240.541ms         3.42%     240.541ms       4.811ms            50  
+             triton_tem_fused_flex_attention_backward_1         0.00%       0.000us         0.00%       0.000us       0.000us     240.541ms         3.42%     240.541ms       4.811ms            50  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     239.746ms         3.41%     239.746ms     454.064us           528  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     228.317ms         3.25%     228.317ms     201.338us          1134  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     205.188ms         2.92%     205.188ms     142.294us          1442  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 7.218s
+Self CUDA time total: 7.028s
+
+[bench] benchmark completo.
+
+[bench] preset B: A + ViT LoRA (vision_mode=trainable_vit) | ckpt_mode=full | entrenables: 196.7M | VRAM pesos: 36.60 GiB
+[smoke] OK: backend QSA efectivo = flex (loss=6793.76, valid=510)
+
+=== Test A: texto puro (T=1024, batch=1) ===
+s/step: 0.984 | tok/s (T): 1,040 | tok/s válidos: 1,037
+VRAM alloc 37.19 GiB | pico 38.36 GiB | RAM RSS 23.82 GiB
+ratio vs Unsloth (6.9-8.2 s/step): 7.0x-8.3x más rápido por GPU
+
+=== Test B: multimodal empaquetado (T=8192, imágenes ~2048 tokens, ckpt=full) ===
+s/step: 5.589 | tok/s totales: 1,466 | tok/s assistant (válidos): 440
+pico VRAM alloc 48.17 GiB / reserved 49.47 GiB | RAM RSS 23.82 GiB
+proyección para 30M tokens: 5.69 h (341 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Test B: multimodal empaquetado (T=16384, imágenes ~2048 tokens, ckpt=full) ===
+s/step: 9.947 | tok/s totales: 1,647 | tok/s assistant (válidos): 443
+pico VRAM alloc 56.68 GiB / reserved 58.90 GiB | RAM RSS 23.65 GiB
+proyección para 30M tokens: 5.06 h (304 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Test B (selective ckpt): multimodal (T=16384, imágenes ~2048 tokens) ===
+[bench] selective ckpt OOM (CUDA out of memory. Tried to allocate 460.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 411.94 MiB is free. Including non-PyTorch memory, this process has 78.84 GiB memory in use. Of the allocated memory 77.45 GiB is allocated by PyTorch, and 865.22 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)); se mantiene ckpt=full.
+
+=== Top 20 operaciones CUDA por self_cuda_time_total (torch.profiler, 1 paso T=16384) ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              aten::mul         1.42%     132.981ms         2.14%     200.664ms      23.821us        1.455s        15.74%        1.455s     172.751us          8424  
+                                               aten::mm         2.48%     232.343ms         3.53%     330.533ms      38.677us        1.225s        13.25%        1.225s     143.366us          8546  
+                        aten::_flash_attention_backward         0.02%       2.073ms         0.09%       8.133ms      60.244us     922.159ms         9.97%     922.159ms       6.831ms           135  
+void pytorch_flash::flash_bwd_dq_dk_dv_loop_seqk_par...         0.00%       0.000us         0.00%       0.000us       0.000us     907.331ms         9.81%     907.331ms       6.721ms           135  
+                                            aten::copy_         0.84%      78.646ms        72.99%        6.835s     709.673us     801.524ms         8.67%     801.524ms      83.223us          9631  
+                         aten::_flash_attention_forward         0.03%       3.141ms         0.14%      12.905ms      47.795us     653.462ms         7.07%     653.462ms       2.420ms           270  
+void pytorch_flash::flash_fwd_kernel<Flash_fwd_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us     653.462ms         7.07%     653.462ms       2.420ms           270  
+                                   W8A16GroupedLinearFn         0.32%      29.851ms         0.60%      56.195ms     351.217us     621.976ms         6.73%     624.132ms       3.901ms           160  
+                                _w8a16_grouped_gemm_fwd         0.00%       0.000us         0.00%       0.000us       0.000us     621.976ms         6.73%     621.976ms       3.887ms           160  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     609.013ms         6.59%     609.013ms     204.917us          2972  
+                           W8A16GroupedLinearFnBackward         0.14%      13.009ms         0.28%      26.383ms     329.789us     523.534ms         5.66%     524.566ms       6.557ms            80  
+                                _w8a16_grouped_gemm_bwd         0.00%       0.000us         0.00%       0.000us       0.000us     523.534ms         5.66%     523.534ms       6.544ms            80  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     400.501ms         4.33%     400.501ms      84.996us          4712  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     385.886ms         4.17%     385.886ms     504.426us           765  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us     341.898ms         3.70%     341.898ms     179.663us          1903  
+                                              aten::add         0.47%      44.293ms         0.80%      74.648ms      16.923us     291.711ms         3.16%     291.711ms      66.133us          4411  
+                                            aten::addmm         0.45%      42.433ms         0.59%      55.061ms      50.515us     283.827ms         3.07%     283.827ms     260.392us          1090  
+                                             aten::add_         0.22%      20.799ms         0.44%      41.359ms      14.203us     277.839ms         3.01%     277.839ms      95.412us          2912  
+                                       aten::index_add_         0.02%       2.228ms         0.03%       3.007ms      37.587us     251.491ms         2.72%     251.491ms       3.144ms            80  
+void at::native::indexFuncLargeIndex<float, long, un...         0.00%       0.000us         0.00%       0.000us       0.000us     251.491ms         2.72%     251.491ms       3.144ms            80  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 9.365s
+Self CUDA time total: 9.245s
+
+[bench] benchmark completo.

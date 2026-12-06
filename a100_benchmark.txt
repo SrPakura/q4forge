@@ -1,0 +1,130 @@
+/root/q4forge/.venv/lib/python3.12/site-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/root/q4forge/.venv/lib/python3.12/site-packages/torch/profiler/profiler.py:224: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/q4forge/src/q4forge/train.py", line 839, in <module>
+    main()
+  File "/root/q4forge/src/q4forge/train.py", line 831, in main
+    run_benchmark(args_b)
+  File "/root/q4forge/src/q4forge/train.py", line 722, in run_benchmark
+    out = model(batch_b, loss_reduction="sum")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/model.py", line 949, in forward
+    image_embeds = self.visual(batch.pixel_values, batch.image_grid_thw)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/vision.py", line 280, in forward
+    outs.append(self._forward_image(pixel_values[start : start + n], grid_thw[i : i + 1]))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/vision.py", line 262, in _forward_image
+    hidden_states = self._run_blocks(hidden_states, cu_seqlens, (cos, sin))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/vision.py", line 226, in _run_blocks
+    hidden_states = blk(hidden_states, cu_seqlens, position_embeddings)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/vision.py", line 186, in forward
+    return self._forward(hidden_states, cu_seqlens, position_embeddings)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/vision.py", line 190, in _forward
+    hidden_states = hidden_states + self.mlp(self.norm2(hidden_states))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/vision.py", line 89, in forward
+    return self.linear_fc2(self.act_fn(self.linear_fc1(hidden_state)))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/q4forge/src/q4forge/lora.py", line 64, in forward
+    return out + F.linear(h, self.lora_B) * self.scaling
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 68.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 55.94 MiB is free. Including non-PyTorch memory, this process has 79.19 GiB memory in use. Of the allocated memory 74.83 GiB is allocated by PyTorch, and 1.78 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[loader] 33 shards leídos en 167.5 s | VRAM alloc 36.22 GiB / reserved 37.23 GiB | RAM RSS 22.94 GiB | pico disco 3.72 GiB | descartados: 31 (mtp/vision) | engram sub-shards: 128
+
+[bench] preset A: merger Full + Attn LoRA + shared_expert Full | entrenables: 189.0M | VRAM pesos: 36.28 GiB
+[smoke] OK: backend QSA efectivo = flex (loss=6834.77, valid=510)
+
+=== Test A: texto puro (T=1024, batch=1) ===
+s/step: 1.146 | tok/s (T): 893 | tok/s válidos: 890
+VRAM alloc 36.91 GiB | pico 38.06 GiB | RAM RSS 22.68 GiB
+ratio vs Unsloth (6.9-8.2 s/step): 6.0x-7.2x más rápido por GPU
+
+=== Test B: multimodal empaquetado (T=8192, imágenes ~2048 tokens) ===
+s/step: 7.466 | tok/s totales: 1,097 | tok/s assistant (válidos): 329
+pico VRAM alloc 46.54 GiB / reserved 47.72 GiB | RAM RSS 23.02 GiB
+proyección para 30M tokens: 7.59 h (456 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Test B: multimodal empaquetado (T=16384, imágenes ~2048 tokens) ===
+s/step: 13.294 | tok/s totales: 1,232 | tok/s assistant (válidos): 331
+pico VRAM alloc 54.12 GiB / reserved 56.71 GiB | RAM RSS 23.27 GiB
+proyección para 30M tokens: 6.76 h (406 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Top 12 operaciones CUDA (torch.profiler, 1 paso T=16384) ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+autograd::engine::evaluate_function: CompiledFunctio...         0.00%     117.409us         0.02%       3.266ms     326.630us       0.000us         0.00%        3.692s     369.206ms            10  
+                               CompiledFunctionBackward         0.01%       1.479ms         0.02%       3.149ms     314.889us       0.000us         0.00%        3.692s     369.206ms            10  
+## Call CompiledFxGraph fhza2fxbarm2b5m6m3w2xskeqbv4...         0.01%     989.361us         0.01%       1.670ms     166.994us       0.000us         0.00%        3.692s     369.206ms            10  
+             triton_tem_fused_flex_attention_backward_1         0.00%     292.027us         0.00%     374.896us      37.490us        3.691s        28.26%        3.691s     369.065ms            10  
+             triton_tem_fused_flex_attention_backward_1         0.00%       0.000us         0.00%       0.000us       0.000us        3.691s        28.26%        3.691s     369.065ms            10  
+      autograd::engine::evaluate_function: MulBackward0         0.06%       7.630ms        68.65%        9.121s       9.403ms       0.000us         0.00%        3.646s       3.759ms           970  
+                                           MulBackward0         1.21%     161.282ms        68.55%        9.107s       9.388ms       0.000us         0.00%        3.558s       3.668ms           970  
+                             Torch-Compiled Region: 0/3         0.01%       1.191ms         0.05%       6.257ms     312.865us       0.000us         0.00%        2.616s     130.792ms            20  
+                                       CompiledFunction         0.02%       2.319ms         0.03%       4.637ms     231.826us       0.000us         0.00%        2.616s     130.792ms            20  
+## Call CompiledFxGraph fcofpcqm27heqvjdt5szbbjw3gyv...         0.01%       1.342ms         0.02%       2.203ms     110.142us       0.000us         0.00%        2.616s     130.792ms            20  
+                      triton_tem_fused_flex_attention_0         0.00%     600.077us         0.01%     860.976us      43.049us        2.616s        20.03%        2.616s     130.792ms            20  
+                      triton_tem_fused_flex_attention_0         0.00%       0.000us         0.00%       0.000us       0.000us        2.616s        20.03%        2.616s     130.792ms            20  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 13.285s
+Self CUDA time total: 13.059s
+
+[bench] benchmark completo.
+[loader] 33 shards leídos en 144.4 s | VRAM alloc 36.24 GiB / reserved 38.28 GiB | RAM RSS 26.41 GiB | pico disco 3.72 GiB | descartados: 31 (mtp/vision) | engram sub-shards: 128
+
+[bench] preset B: A + ViT LoRA (vision_mode=trainable_vit) | entrenables: 196.7M | VRAM pesos: 36.32 GiB
+[smoke] OK: backend QSA efectivo = flex (loss=6839.06, valid=510)
+
+=== Test A: texto puro (T=1024, batch=1) ===
+s/step: 1.382 | tok/s (T): 740 | tok/s válidos: 738
+VRAM alloc 36.92 GiB | pico 38.08 GiB | RAM RSS 24.80 GiB
+ratio vs Unsloth (6.9-8.2 s/step): 5.0x-5.9x más rápido por GPU
+
+=== Test B: multimodal empaquetado (T=8192, imágenes ~2048 tokens) ===
+s/step: 8.477 | tok/s totales: 966 | tok/s assistant (válidos): 290
+pico VRAM alloc 72.80 GiB / reserved 75.14 GiB | RAM RSS 24.81 GiB
+proyección para 30M tokens: 8.62 h (517 min)
+EngramPrefetcher: solapado (prefetch 1-paso-por-delante ACTIVO)
+
+=== Test B: multimodal empaquetado (T=16384, imágenes ~2048 tokens) ===

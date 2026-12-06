@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "q4forge"
+version = "0.1.0"
+description = "Motor de entrenamiento SFT para Qwen4-35B-A3B: packing exacto, W8A16 (Spec #2), Engram INT8 y pipeline completo (Spec #4)."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+q4forge-train = "q4forge.train:main"
+q4forge-merge = "q4forge.merge:main"
+q4forge-pack = "q4forge.dataset:pack_cli"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/q4forge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

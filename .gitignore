@@ -1,0 +1,14 @@
+# Entorno, caché y artefactos temporales
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+scratch/
+*.tgz
+
+# Datasets locales y salidas de entrenamiento
+data_raw/
+data_packed/
+runs/
+merged_bf16/
